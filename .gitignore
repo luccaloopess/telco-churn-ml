@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv*/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Dados e modelos (não versionados)
+data/raw/*
+data/processed/*
+models/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!models/.gitkeep
+
+# MLflow
+mlruns/
+mlflow.db
+
+# Ambiente e IDE
+.env
+.vscode/
+.idea/
+.DS_Store
