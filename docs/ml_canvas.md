@@ -30,28 +30,45 @@ Dataset público Telco Customer Churn (IBM, via Kaggle): cerca de 7 mil clientes
 - **Serviços contratados:** telefone, múltiplas linhas, internet, segurança online, backup, proteção de dispositivo, suporte técnico, streaming.
 - **Conta:** tempo de casa (`tenure`), tipo de contrato, fatura digital, forma de pagamento, cobrança mensal e total.
 
+**Disponibilidade no momento da decisão:** todas as features são atributos cadastrais e de faturamento que já existem quando o cliente é pontuado. Nenhuma delas é registrada depois do cancelamento, o que evita vazamento de alvo (*target leakage*). O `customerID` é excluído por ser apenas um identificador.
+
 ## Métricas de negócio
 - Taxa de churn mensal (redução em relação ao cenário sem modelo).
 - Clientes em risco efetivamente retidos nas campanhas.
 - Custo da campanha versus receita retida: contatar um falso positivo tem custo, deixar passar um churner custa o cliente.
+- **ROI da campanha:** ROI = (receita retida incremental − custo total da campanha) / custo total da campanha. A receita incremental é a dos clientes que ficaram **por causa** da ação, e não a de todos os que ficaram.
+
+**Medição do efeito causal:** prever churn não prova que a ação de retenção evita o cancelamento. Em produção, o efeito deve ser medido com um **grupo de controle**: uma parte dos clientes de alto risco não recebe a ação, e a diferença de churn entre os grupos estima o ganho real da campanha.
+
+## Baseline de negócio
+Antes de justificar o modelo, ele deve ser comparado com uma regra simples, sem ML, que a operadora poderia aplicar hoje:
+
+- **Regra de referência:** abordar todos os clientes com contrato mensal (`Contract = Month-to-month`), o segmento com maior taxa de churn identificado na EDA.
+- **Critério:** o modelo só se justifica se, para a mesma capacidade de contato, encontrar mais churners do que a regra (maior recall e precisão no mesmo volume de clientes abordados), considerando o custo de manter o modelo.
 
 ## Métricas técnicas e metas
 - **Métrica principal:** AUC-ROC (qualidade do ranqueamento, independe do ponto de corte).
+- **Métrica complementar:** PR-AUC (área sob a curva precisão-recall), mais sensível ao desempenho na classe minoritária.
 - **Métricas de apoio:** F1, recall e precisão da classe churn, por causa do desbalanceamento.
-- **Meta:** o modelo campeão deve superar o baseline de Regressão Logística de forma consistente na validação cruzada. Metas numéricas serão fixadas após a execução do baseline.
+- **Limiar de decisão:** escolhido na validação cruzada, a partir do custo relativo de falsos positivos e falsos negativos, e **nunca** ajustado no conjunto de teste.
+- **Meta:** o modelo campeão deve superar o baseline de Regressão Logística de forma consistente na validação cruzada (média e desvio-padrão entre os folds). Metas numéricas serão fixadas após a execução do baseline.
 
 ## Avaliação offline
-Divisão treino/teste estratificada com seed fixa e validação cruzada estratificada. Comparação entre Regressão Logística (baseline), Random Forest e MLPClassifier com as mesmas métricas. O conjunto de teste só é usado na avaliação final.
+Divisão treino/teste estratificada com seed fixa e validação cruzada estratificada. Comparação entre Regressão Logística (baseline), Random Forest e MLPClassifier com as mesmas métricas e o mesmo protocolo. O conjunto de teste só é usado na avaliação final.
 
 ## Inferência (online ou batch)
-Online, via API REST (FastAPI), com os endpoints `/health` e `/predict`, que recebe os dados de um cliente e retorna a propensão de churn. O mesmo modelo poderia ser usado em lote para pontuar a base inteira.
+- **Online (exigência do projeto):** API REST com FastAPI, endpoints `/health` e `/predict`, que recebe os dados de um cliente e retorna a propensão de churn. Atende consultas pontuais, como um atendente verificando o risco de um cliente durante uma ligação.
+- **Batch (uso natural do negócio):** a decisão de retenção não exige resposta imediata, e o fluxo típico é pontuar a base inteira periodicamente e entregar ao time de retenção um ranking de clientes por risco. O mesmo pipeline salvo atende os dois modos.
+
+## Feedback
+O rótulo real chega com atraso: só se sabe se um cliente cancelou ao fim do período observado. Em produção, o resultado de cada cliente pontuado (cancelou ou não, e se recebeu ação de retenção) deve ser registrado e associado à previsão feita, para medir o desempenho real do modelo, alimentar o retreino e calcular o efeito da campanha contra o grupo de controle.
 
 ## Monitoramento e retreino
-Fora do escopo desta fase, mas recomendado em produção: acompanhar a distribuição das features e a taxa de churn real, e retreinar periodicamente ou quando houver queda de desempenho.
+Fora do escopo desta fase, mas recomendado em produção: acompanhar a distribuição das features (*data drift*) e a taxa de churn real, e retreinar periodicamente ou quando houver queda de desempenho.
 
 ## Riscos e restrições
 - Dataset estático e de origem pública, que pode não refletir a operadora real.
 - Classes desbalanceadas, o que pode inflar a acurácia sem detectar churners.
-- Possíveis vieses em atributos demográficos (gênero, idoso) e uso responsável dessas variáveis.
+- Possíveis vieses em atributos demográficos (gênero, idoso) e uso responsável dessas variáveis. Remover esses atributos não elimina o viés, porque outras variáveis podem funcionar como *proxies* deles.
 - O modelo indica correlação, não causa: um fator associado ao churn não prova que agir sobre ele evita o cancelamento.
 - Dados pessoais de clientes exigem atenção à LGPD em um cenário real.
