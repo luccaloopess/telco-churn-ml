@@ -33,25 +33,48 @@ Dataset público Telco Customer Churn (IBM, via Kaggle): cerca de 7 mil clientes
 **Disponibilidade no momento da decisão:** todas as features são atributos cadastrais e de faturamento que já existem quando o cliente é pontuado. Nenhuma delas é registrada depois do cancelamento, o que evita vazamento de alvo (*target leakage*). O `customerID` é excluído por ser apenas um identificador.
 
 ## Métricas de negócio
-- Taxa de churn mensal (redução em relação ao cenário sem modelo).
-- Clientes em risco efetivamente retidos nas campanhas.
-- Custo da campanha versus receita retida: contatar um falso positivo tem custo, deixar passar um churner custa o cliente.
-- **ROI da campanha:** ROI = (receita retida incremental − custo total da campanha) / custo total da campanha. A receita incremental é a dos clientes que ficaram **por causa** da ação, e não a de todos os que ficaram.
+A métrica de negócio é definida em duas camadas, porque o resultado financeiro só pode ser medido com campanhas reais, e este projeto dispõe apenas de um dataset histórico.
 
-**Medição do efeito causal:** prever churn não prova que a ação de retenção evita o cancelamento. Em produção, o efeito deve ser medido com um **grupo de controle**: uma parte dos clientes de alto risco não recebe a ação, e a diferença de churn entre os grupos estima o ganho real da campanha.
+### Métrica principal (em produção): ROI da campanha de retenção
+
+ROI = (receita retida incremental − custo total da campanha) / custo total da campanha
+
+- **Receita retida incremental:** receita dos clientes que permaneceram **por causa** da ação de retenção, e não a de todos os que permaneceram.
+- **Custo total:** custo de contato e das ofertas concedidas. Contatar um falso positivo gera custo sem retorno; deixar passar um churner custa a receita do cliente.
+- **Medição do efeito causal:** prever churn não prova que a ação evita o cancelamento. O efeito é medido com um **grupo de controle**: uma parte dos clientes de alto risco não recebe a ação, e a diferença de churn entre os grupos estima o ganho real da campanha.
+
+**Indicadores de acompanhamento:** taxa de churn mensal da base e número de clientes retidos por campanha.
+
+### Métrica avaliável offline (neste projeto): recall de churners para um orçamento fixo de contatos
+
+Fração dos clientes que realmente cancelam e que estão entre os N clientes de maior risco apontados pelo modelo, sendo N a capacidade de contato da equipe de retenção. A precisão nesse mesmo volume indica quantos contatos são desperdiçados com quem não cancelaria.
+
+É a ponte entre a métrica técnica e o ROI: com orçamento de contato fixo, encontrar mais churners significa mais clientes passíveis de retenção pelo mesmo custo. É também o critério usado para comparar o modelo com o baseline de negócio.
 
 ## Baseline de negócio
 Antes de justificar o modelo, ele deve ser comparado com uma regra simples, sem ML, que a operadora poderia aplicar hoje:
 
 - **Regra de referência:** abordar todos os clientes com contrato mensal (`Contract = Month-to-month`), o segmento com maior taxa de churn identificado na EDA.
 - **Critério:** o modelo só se justifica se, para a mesma capacidade de contato, encontrar mais churners do que a regra (maior recall e precisão no mesmo volume de clientes abordados), considerando o custo de manter o modelo.
+- **Resultado no baseline** (`notebooks/02_baseline.ipynb`, validação cruzada no treino): a regra aborda 55,1% da base e encontra 88,7% dos churners. Com o mesmo volume de contatos, a regressão logística encontra 91,2%; para igualar o recall da regra, precisa abordar 51,2% da base.
 
 ## Métricas técnicas e metas
 - **Métrica principal:** AUC-ROC (qualidade do ranqueamento, independe do ponto de corte).
 - **Métrica complementar:** PR-AUC (área sob a curva precisão-recall), mais sensível ao desempenho na classe minoritária.
 - **Métricas de apoio:** F1, recall e precisão da classe churn, por causa do desbalanceamento.
 - **Limiar de decisão:** escolhido na validação cruzada, a partir do custo relativo de falsos positivos e falsos negativos, e **nunca** ajustado no conjunto de teste.
-- **Meta:** o modelo campeão deve superar o baseline de Regressão Logística de forma consistente na validação cruzada (média e desvio-padrão entre os folds). Metas numéricas serão fixadas após a execução do baseline.
+- **Referências do baseline** (validação cruzada estratificada de 5 folds no treino, média ± desvio):
+
+  | Referência | AUC-ROC | PR-AUC |
+  |---|---|---|
+  | Modelo ingênuo (classe majoritária) | 0,500 ± 0,000 | 0,265 ± 0,000 |
+  | Regra: contrato mensal | 0,729 ± 0,003 | 0,409 ± 0,002 |
+  | Regressão logística (baseline) | 0,846 ± 0,014 | 0,661 ± 0,022 |
+
+- **Metas para o modelo campeão:**
+  - AUC-ROC médio acima de **0,846**, com ganho maior que a variação entre folds (cerca de 0,014), para que a melhora não seja fruto do acaso.
+  - PR-AUC não inferior a **0,661**, para que o ganho no ranqueamento não ocorra às custas da classe minoritária.
+  - No mesmo volume de contatos da regra de negócio, recall de churners não inferior ao do baseline (91,2%).
 
 ## Avaliação offline
 Divisão treino/teste estratificada com seed fixa e validação cruzada estratificada. Comparação entre Regressão Logística (baseline), Random Forest e MLPClassifier com as mesmas métricas e o mesmo protocolo. O conjunto de teste só é usado na avaliação final.
