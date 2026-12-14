@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="548" viewBox="0 0 760 548" role="img" aria-labelledby="titulo desc">
+  <title id="titulo">Desmembramento do problema de churn</title>
+  <desc id="desc">Fluxo em cinco blocos: problema de negócio, decisão apoiada pelo modelo, tarefa de ML, métricas de sucesso e referências de comparação.</desc>
+  <defs>
+    <marker id="seta" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#898781"/>
+    </marker>
+  </defs>
+  <style>
+    .caixa { fill: #ffffff; stroke: #c3c2b7; stroke-width: 1; }
+    .faixa { fill: #2a78d6; }
+    .titulo { font: 600 15px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #0b0b0b; }
+    .texto { font: 400 13px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #52514e; }
+    .rotulo { font: 600 13px system-ui, -apple-system, "Segoe UI", sans-serif; fill: #0b0b0b; }
+    .conector { stroke: #898781; stroke-width: 1.5; marker-end: url(#seta); }
+  </style>
+  <rect width="760" height="548" fill="#fcfcfb"/>
+
+  <!-- 1. Problema de negócio -->
+  <rect class="caixa" x="20" y="16" width="720" height="76" rx="6"/>
+  <rect class="faixa" x="20" y="16" width="6" height="76" rx="3"/>
+  <text class="titulo" x="42" y="45">1 · Problema de negócio</text>
+  <text class="texto" x="42" y="71">Operadora perde clientes em ritmo acelerado: 26,5% da base histórica cancelou (churn).</text>
+  <line class="conector" x1="380" y1="92" x2="380" y2="114"/>
+
+  <!-- 2. Decisão apoiada -->
+  <rect class="caixa" x="20" y="118" width="720" height="76" rx="6"/>
+  <rect class="faixa" x="20" y="118" width="6" height="76" rx="3"/>
+  <text class="titulo" x="42" y="147">2 · Decisão apoiada pelo modelo</text>
+  <text class="texto" x="42" y="173">Quais clientes a equipe de retenção deve abordar primeiro, com capacidade de contato limitada.</text>
+  <line class="conector" x1="380" y1="194" x2="380" y2="216"/>
+
+  <!-- 3. Tarefa de ML -->
+  <rect class="caixa" x="20" y="220" width="720" height="76" rx="6"/>
+  <rect class="faixa" x="20" y="220" width="6" height="76" rx="3"/>
+  <text class="titulo" x="42" y="249">3 · Tarefa de ML</text>
+  <text class="texto" x="42" y="275">Classificação binária supervisionada: probabilidade de churn por cliente, usada como ranking de risco.</text>
+  <line class="conector" x1="380" y1="296" x2="380" y2="318"/>
+
+  <!-- 4. Métricas de sucesso -->
+  <rect class="caixa" x="20" y="322" width="720" height="100" rx="6"/>
+  <rect class="faixa" x="20" y="322" width="6" height="100" rx="3"/>
+  <text class="titulo" x="42" y="351">4 · Métricas de sucesso</text>
+  <text class="rotulo" x="42" y="377">Técnica:</text>
+  <text class="texto" x="104" y="377">AUC-ROC (principal) e PR-AUC (complementar); F1, recall e precisão para o limiar.</text>
+  <text class="rotulo" x="42" y="402">Negócio:</text>
+  <text class="texto" x="104" y="402">ROI da campanha (produção) e recall de churners com orçamento fixo de contatos (offline).</text>
+  <line class="conector" x1="380" y1="422" x2="380" y2="444"/>
+
+  <!-- 5. Referências de comparação -->
+  <rect class="caixa" x="20" y="448" width="720" height="84" rx="6"/>
+  <rect class="faixa" x="20" y="448" width="6" height="84" rx="3"/>
+  <text class="titulo" x="42" y="477">5 · Referências de comparação</text>
+  <text class="texto" x="42" y="503">Modelo ingênuo → regra de negócio (contrato mensal) → regressão logística (baseline)</text>
+  <text class="texto" x="42" y="522">→ candidatos: Random Forest e MLPClassifier.</text>
+</svg>
