@@ -63,6 +63,9 @@ Antes de justificar o modelo, ele deve ser comparado com uma regra simples, sem 
 - **Métrica complementar:** PR-AUC (área sob a curva precisão-recall), mais sensível ao desempenho na classe minoritária.
 - **Métricas de apoio:** F1, recall e precisão da classe churn, por causa do desbalanceamento.
 - **Limiar de decisão:** escolhido na validação cruzada, a partir do custo relativo de falsos positivos e falsos negativos, e **nunca** ajustado no conjunto de teste.
+  - **Valor adotado: 0,16** (`notebooks/03_model_comparison.ipynb`, seção 4.5), que minimiza o custo sob a premissa de que um falso negativo custa 5 vezes um falso positivo. A premissa é hipotética: uma oferta de retenção custa cerca de uma mensalidade, e um cliente perdido representa cerca de 12 mensalidades, das quais a ação recupera em torno de 40%. Deve ser substituída pelos custos reais e validada com o grupo de controle.
+  - **Trade-off assumido:** o limiar prioriza a cobertura. No teste, o modelo aborda 53,9% da base, encontra 90,1% dos churners e tem precisão de 44,3%, ou seja, mais da metade dos abordados não cancelaria. Isso é aceitável porque o falso positivo é uma oferta a quem ficaria (custo da oferta), enquanto o falso negativo é um cliente perdido sem tentativa de retenção (perda de receita recorrente). A precisão de 44% também supera a de uma abordagem ao acaso, que seria a taxa de churn, 26,5%.
+  - **Capacidade limitada:** se a equipe não puder abordar todos os clientes acima do limiar, aborda os de maior probabilidade, que a API devolve junto com a classe.
 - **Referências do baseline** (validação cruzada estratificada de 5 folds no treino, média ± desvio):
 
   | Referência | AUC-ROC | PR-AUC |
