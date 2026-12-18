@@ -9,7 +9,9 @@ MODEL_PATH = ROOT_DIR / "models" / "champion.joblib"
 
 RANDOM_STATE = 42  # seed fixa: reprodutibilidade (split, CV e modelos)
 TEST_SIZE = 0.2  # 20% para teste final; o restante alimenta a validação cruzada
-THRESHOLD = 0.5  # corte padrão; a calibrar com precisão/recall na modelagem
+# Limiar de decisão: menor custo na validação cruzada supondo falso negativo = 5 × falso positivo
+# (notebooks/03_model_comparison.ipynb, seção 4.5). Rever quando os custos reais forem conhecidos.
+THRESHOLD = 0.16
 
 ID_COLUMN = "customerID"
 TARGET = "Churn"
