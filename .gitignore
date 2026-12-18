@@ -16,6 +16,8 @@ models/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 !models/.gitkeep
+# Exceção: o modelo campeão é entregável do projeto e tem poucos KB
+!models/champion.joblib
 
 # MLflow
 mlruns/
