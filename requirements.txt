@@ -19,4 +19,4 @@ seaborn>=0.13,<1
 
 # Testes
 pytest>=8,<10
-httpx>=0.27,<1
+httpx2>=2.18,<3  # cliente HTTP do TestClient do FastAPI (substitui o httpx, obsoleto para testes)
