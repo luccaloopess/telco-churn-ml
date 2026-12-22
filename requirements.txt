@@ -1,7 +1,7 @@
 # Dados e modelagem
 pandas>=2.2,<4
 numpy>=1.26,<3
-scikit-learn>=1.5,<2
+scikit-learn==1.9.1  # versão fixa: a mesma que gerou models/champion.joblib
 joblib>=1.4,<2
 
 # Rastreamento de experimentos
