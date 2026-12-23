@@ -121,6 +121,8 @@ docker run --rm -p 8000:8000 telco-churn-api
 
 A API fica disponível em <http://127.0.0.1:8000/docs>, como na instalação local.
 
+A mesma imagem foi implantada na AWS, em uma máquina EC2, como demonstração temporária. O passo a passo e as limitações estão em [Arquitetura](docs/architecture.md#demonstração-na-aws).
+
 ## Rodar os testes
 
 ```bash
