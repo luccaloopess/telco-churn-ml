@@ -59,10 +59,47 @@ O GitHub Actions instala as dependências e roda os testes a cada pull request e
 
 A API é empacotada em uma imagem Docker com Python 3.14, sem o dataset e sem privilégios de administrador. A imagem verifica a própria saúde pelo `/health`.
 
-O deploy em nuvem não faz parte desta versão. A API não guarda estado, então a mesma imagem pode rodar em qualquer serviço de contêineres, com uma ou mais cópias. Antes de expor a API publicamente, seria preciso adicionar:
+### Demonstração na AWS
+
+Em 23/12/2026, a API foi implantada em uma máquina virtual EC2 do AWS Academy Learner Lab. Chamada pelo endereço público, ela devolveu para o cliente de exemplo do [README](../README.md#exemplo-de-chamada) a mesma probabilidade do ambiente local (0,692) e recusou uma entrada inválida com erro 422.
+
+```mermaid
+flowchart LR
+    U[Navegador ou<br/>cliente HTTP] -->|HTTP, porta 8000| F[Grupo de segurança<br/>só IP autorizado]
+    subgraph EC2[EC2 t3.micro]
+        D[Contêiner Docker<br/>FastAPI + modelo]
+    end
+    F --> D
+```
+
+| Escolha | Motivo |
+|---|---|
+| EC2 com Docker | Usa a mesma imagem do ambiente local, com poucos serviços da AWS envolvidos |
+| `t3.micro` (2 vCPUs, 1 GiB de memória) | Em teste local com o contêiner limitado a 600 MB e 1 CPU, a API usou cerca de 150 MB depois de 300 predições |
+| Porta 8000 liberada só para um IP, sem SSH | A API não tem autenticação |
+
+Para reproduzir, crie uma instância com Amazon Linux 2023 (x86) e IP público, libere a porta TCP 8000 só para o seu IP e informe este script em **Dados do usuário** (*User data*). Ele roda na primeira inicialização:
+
+```bash
+#!/bin/bash
+set -eux
+dnf install -y docker git
+systemctl enable --now docker
+git clone https://github.com/luccaloopess/telco-churn-ml.git /opt/telco-churn-ml
+docker build -t telco-churn-api /opt/telco-churn-ml
+docker run -d --restart unless-stopped --name telco-churn-api -p 8000:8000 telco-churn-api
+```
+
+Alguns minutos depois, a API responde em `http://<IP público>:8000/docs`.
+
+O ambiente é temporário: o laboratório tem sessões de quatro horas e orçamento limitado, então não há um endereço permanente. Para avaliar o projeto, use a [execução com Docker](../README.md#rodar-com-docker).
+
+### Antes de um uso em produção
+
+A API não guarda estado, então a mesma imagem pode rodar em qualquer serviço de contêineres, com uma ou mais cópias. Antes de abri-la ao público, seria preciso adicionar:
 
 - autenticação e limite de requisições;
-- HTTPS, normalmente fornecido pelo serviço de nuvem;
+- HTTPS, porque a demonstração usa HTTP, sem criptografia;
 - logs sem dados pessoais e o monitoramento descrito no [Model Card](model_card.md#monitoramento-recomendado).
 
 Como a decisão de retenção não exige resposta imediata, uma operadora também poderia pontuar a base inteira periodicamente, com o mesmo `predict.py`, sem passar pela API.
