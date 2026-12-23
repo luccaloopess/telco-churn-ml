@@ -113,7 +113,20 @@ Resultados no teste, no limiar de 0,16. "Abordados sem necessidade" é a fraçã
 - **Idosos:** são abordados com muito mais frequência, inclusive quando não cancelariam, e o modelo os ordena pior por risco.
 - **Clientes com dependentes ou parceiro:** o modelo deixa escapar mais churners, que ficam sem a oferta de retenção.
 
-As diferenças acompanham as taxas reais de churn de cada grupo. Remover esses atributos não garante a correção, porque outras variáveis podem carregar a mesma informação. Os grupos menores também têm resultados mais incertos: são 98 churners entre os idosos e 71 entre os clientes com dependentes.
+As diferenças acompanham as taxas reais de churn de cada grupo. Os grupos menores também têm resultados mais incertos: são 98 churners entre os idosos e 71 entre os clientes com dependentes.
+
+### E se o modelo não usasse gênero e idade?
+
+O modelo foi testado sem `gender` e `SeniorCitizen`, com validação cruzada repetida no treino:
+
+| Métrica | Com os atributos (atual) | Sem os atributos |
+|---|---|---|
+| AUC-ROC | 0,845 | 0,846 |
+| Recall | 90,4% | 90,4% |
+| Idosos abordados sem necessidade | 62,5% | 60,0% |
+| Não idosos abordados sem necessidade | 37,4% | 37,8% |
+
+O desempenho não muda, e a diferença entre idosos e não idosos diminui pouco. Outras variáveis carregam boa parte da mesma informação, então retirar os atributos não resolve a disparidade. Eles foram mantidos nesta versão, mas podem ser retirados sem perda de desempenho se a operadora preferir coletar menos dados pessoais.
 
 **Recomendação:** acompanhar essas métricas por grupo em produção e reavaliar o limiar se as diferenças se confirmarem com mais dados.
 
