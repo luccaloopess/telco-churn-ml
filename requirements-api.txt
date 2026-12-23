@@ -1,0 +1,12 @@
+# Dependências mínimas para servir o modelo (usadas também na imagem Docker)
+
+# Modelo
+pandas>=2.2,<4
+numpy>=1.26,<3
+scikit-learn==1.9.1  # versão fixa: a mesma que gerou models/champion.joblib
+joblib>=1.4,<2
+
+# API
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+pydantic>=2.7,<3
