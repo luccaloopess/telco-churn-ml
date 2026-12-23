@@ -110,6 +110,17 @@ Resposta (probabilidade arredondada aqui):
 
 `TotalCharges` é opcional, porque clientes novos podem não ter cobrança acumulada. Campos faltando, campos extras e valores inválidos são recusados com erro 422.
 
+## Rodar com Docker
+
+Alternativa à instalação local: exige apenas o Docker em execução.
+
+```bash
+docker build -t telco-churn-api .
+docker run --rm -p 8000:8000 telco-churn-api
+```
+
+A API fica disponível em <http://127.0.0.1:8000/docs>, como na instalação local.
+
 ## Rodar os testes
 
 ```bash
@@ -151,7 +162,7 @@ O resumo dos experimentos está versionado em [`docs/resultados_experimentos.csv
 ```text
 ├── .github/workflows/    CI: testes automáticos
 ├── data/                 Dataset (não versionado)
-├── docs/                 ML Canvas, Model Card e resultados dos experimentos
+├── docs/                 ML Canvas, Model Card, arquitetura e resultados dos experimentos
 ├── models/               Modelo treinado (champion.joblib)
 ├── notebooks/            Experimentação: EDA, baseline e comparação de modelos
 ├── src/
@@ -163,7 +174,9 @@ O resumo dos experimentos está versionado em [`docs/resultados_experimentos.csv
 │   ├── evaluate.py       Métricas de avaliação
 │   └── predict.py        Carga do modelo e predição
 ├── tests/                Testes com pytest
-└── requirements.txt      Dependências
+├── Dockerfile            Imagem da API
+├── requirements-api.txt  Dependências mínimas da API
+└── requirements.txt      Ambiente completo de desenvolvimento
 ```
 
 O pré-processamento e o modelo são salvos em um único pipeline. Assim, a API aplica aos dados recebidos exatamente o mesmo tratamento usado no treino.
@@ -172,6 +185,7 @@ O pré-processamento e o modelo são salvos em um único pipeline. Assim, a API 
 
 - [ML Canvas](docs/ml_canvas.md): problema, stakeholders, métricas de negócio e metas.
 - [Model Card](docs/model_card.md): desempenho, limitações, vieses e uso responsável.
+- [Arquitetura](docs/architecture.md): fluxos de treino e predição, decisões técnicas e implantação.
 
 ## Autoria
 
